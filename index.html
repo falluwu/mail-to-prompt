@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>依頼メール プロンプト変換</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>依頼メール プロンプト変換</h1>
+    <p class="mute">作成依頼メールを貼ると、AIに渡せる指示文と、依頼主に確認すべき点を出力します。</p>
+  </header>
+  <div class="cols">
+    <section>
+      <div class="row"><h2>依頼メール</h2><div class="btns"><button id="sampleBtn">例を入れる</button><button id="clear">消去</button></div></div>
+      <textarea id="mail" aria-label="依頼メール" placeholder="件名や署名を含め、そのまま貼り付けてください"></textarea>
+      <label>制作物の種類
+        <select id="kind"><option value="">メールから自動判定</option><option>Webサイト・LP</option><option>バナー・チラシなどのデザイン</option><option>文章・記事</option><option>資料・スライド</option><option>プログラム・ツール</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="mask" checked><span>メールアドレス・電話番号・郵便番号を伏せる<br><span class="mute">氏名・会社名・住所は伏せません。必要なら貼り付け後に削除してください。</span></span></label>
+      <div class="btns"><button class="main" id="ask">AIチャット用の依頼文をコピー</button><button id="tpl">定型で作成</button></div>
+      <p class="mute">コピーした依頼文をClaudeなどのAIチャットに貼ると、最適化したプロンプトと確認事項が返ります。</p>
+      <details>
+        <summary>APIキーでこの画面内で作成する（任意・有料）</summary>
+        <p class="mute">Anthropic APIの利用料がかかります。キーは保存せず、このブラウザからAnthropicへ直接送ります。共用の端末では入力しないでください。</p>
+        <input type="password" id="key" autocomplete="off" aria-label="Anthropic APIキー" placeholder="Anthropic APIキー">
+        <div class="btns"><button id="run">プロンプトを作成</button><button id="stop" hidden>中止</button></div>
+      </details>
+    </section>
+    <section>
+      <div class="row"><h2>AIに渡すプロンプト</h2><button id="copyP">コピー</button></div>
+      <div id="status" role="status" hidden></div>
+      <textarea id="out" aria-label="出力されたプロンプト" placeholder="ここに「役割・目的・要件・制約・出力形式」に整理した指示文が表示されます。表示後に直接編集できます。"></textarea>
+      <div class="row"><h2>依頼主への確認事項</h2><button id="copyQ">コピー</button></div>
+      <textarea id="qs" aria-label="依頼主への確認事項" placeholder="メールに書かれていない、制作に必要な情報が表示されます"></textarea>
+    </section>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

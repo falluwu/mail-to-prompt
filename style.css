@@ -1,0 +1,24 @@
+/* layout: 左=受け取ったメール、右=AIに渡すプロンプト。狭い画面では縦積み */
+:root{color-scheme:light;--bg:#edf0f4;--panel:#fff;--fg:#172033;--mute:#5c667a;--line:#cbd2de;--accent:#2447c6;--on:#fff;--warn:#8a5200;--warnbg:#fff3da}
+@media (prefers-color-scheme:dark){:root{--bg:#11151f;--panel:#1a202d;--fg:#e8ecf4;--mute:#9ca6ba;--line:#333c4f;--accent:#8ea6ff;--on:#0e1430;--warn:#ffcc75;--warnbg:#33280f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.7 system-ui,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;margin:0;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1120px;margin:auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0}p{margin:0}
+.mute{color:var(--mute);font-size:12.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:780px){.cols{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+textarea,select,input[type=password]{width:100%;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px}
+textarea{resize:vertical;min-height:380px}
+#qs{min-height:150px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;border:1px solid var(--accent);border-radius:4px;padding:7px 14px;background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#status{background:var(--warnbg);color:var(--warn);border-radius:4px;padding:8px 12px}
+label.chk{display:flex;gap:8px;align-items:flex-start}
+[hidden]{display:none!important}
+details{display:flex;flex-direction:column}summary{cursor:pointer;font-weight:600}details>*+*{margin-top:8px}
