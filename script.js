@@ -119,7 +119,7 @@ async function run(){
   try{
     const [url,headers,body]=service.request(key,model,instruction(mail));
     const res=await fetch(url,{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json",...headers},body:JSON.stringify(body)});
-    if(!res.ok)throw {status:res.status};
+    if(!res.ok){let detail="";try{const j=await res.json();detail=String(j.error?.message||j.error||"")}catch{}throw {status:res.status,detail}}
     const {text,cut}=service.read(await res.json());
     if(!text)throw {};
     show(text);
@@ -131,6 +131,7 @@ async function run(){
         e.status===404?"モデル名が見つかりません。":
         e.status===429?"利用上限に達しています。時間をおいてください。":
         "作成できませんでした"+(e.status?`（エラー ${e.status}）`:"")+"。通信状況とAPIの利用設定を確認してください。");
+    if(e.detail)$("status").textContent+=" 詳細："+e.detail.slice(0,200);
   }
   ["run","tpl","ask","provider"].forEach(id=>$(id).disabled=false);$("stop").hidden=true;save();
 }
