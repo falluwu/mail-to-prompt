@@ -23,9 +23,12 @@
       <div class="btns"><button class="main" id="ask">AIチャット用の依頼文をコピー</button><button id="tpl">定型で作成</button></div>
       <p class="mute">コピーした依頼文をClaudeなどのAIチャットに貼ると、最適化したプロンプトと確認事項が返ります。</p>
       <details>
-        <summary>APIキーでこの画面内で作成する（任意・有料）</summary>
-        <p class="mute">Anthropic APIの利用料がかかります。キーは保存せず、このブラウザからAnthropicへ直接送ります。共用の端末では入力しないでください。</p>
-        <input type="password" id="key" autocomplete="off" aria-label="Anthropic APIキー" placeholder="Anthropic APIキー">
+        <summary>APIキーでこの画面内で作成する（任意）</summary>
+        <p class="mute">料金と、送った内容の扱いは各社の規約によります。キーは保存せず、このブラウザから選んだ会社へ直接送ります。共用の端末では入力しないでください。</p>
+        <label>サービス<select id="provider"><option value="claude">Claude（Anthropic）</option><option value="gemini">Gemini（Google）</option><option value="openai">OpenAI</option></select></label>
+        <p class="mute" id="note"></p>
+        <label>モデル名<input type="text" id="model" autocomplete="off" spellcheck="false"></label>
+        <input type="password" id="key" autocomplete="off" aria-label="APIキー" placeholder="選んだサービスのAPIキー">
         <div class="btns"><button id="run">プロンプトを作成</button><button id="stop" hidden>中止</button></div>
       </details>
     </section>

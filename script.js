@@ -11,7 +11,30 @@ const EXAMPLE=`件名：ホームページ制作のお願い
 
 よろしくお願いいたします。
 電話：03-0000-0000　sample@example.com`;
-const MODEL="claude-sonnet-5-5";
+// サービスごとの送信方法。model は初期値で、画面からも変更できます
+const PROVIDERS={
+  claude:{
+    model:"claude-sonnet-5-5",note:"APIの利用料がかかります。",
+    request:(key,model,text)=>["https://api.anthropic.com/v1/messages",
+      {"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      {model,max_tokens:8000,messages:[{role:"user",content:text}]}],
+    read:d=>({text:(d.content||[]).filter(c=>c.type==="text").map(c=>c.text).join(""),cut:d.stop_reason==="max_tokens"})
+  },
+  gemini:{
+    model:"gemini-3.5-flash",note:"無料枠で送った内容は、Googleの製品改善に使われます。顧客の情報は有料枠で扱ってください。",
+    request:(key,model,text)=>[`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {"x-goog-api-key":key},
+      {contents:[{parts:[{text}]}]}],
+    read:d=>{const c=d.candidates?.[0];return {text:(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join(""),cut:c?.finishReason==="MAX_TOKENS"}}
+  },
+  openai:{
+    model:"gpt-6.2-sol",note:"APIの利用料がかかります。",
+    request:(key,model,text)=>["https://api.openai.com/v1/responses",
+      {authorization:`Bearer ${key}`},
+      {model,input:text,store:false}],
+    read:d=>({text:(d.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==="output_text").map(c=>c.text).join(""),cut:d.status==="incomplete"})
+  }
+};
 let ctrl=null;
 const say=t=>{$("status").textContent=t;$("status").hidden=!t};
 const save=()=>{try{localStorage.setItem("mail-to-prompt",JSON.stringify([$("mail").value,$("out").value,$("qs").value]))}catch{}};
@@ -88,28 +111,28 @@ async function run(){
   const mail=prepared();if(mail===null)return;
   const key=$("key").value.trim();
   if(!key){say("APIキーを入力してください。");$("key").focus();return}
+  const service=PROVIDERS[$("provider").value],model=$("model").value.trim();
+  if(!model){say("モデル名を入力してください。");$("model").focus();return}
   ctrl=new AbortController();
-  $("run").disabled=$("tpl").disabled=$("ask").disabled=true;$("stop").hidden=false;
+  ["run","tpl","ask","provider"].forEach(id=>$(id).disabled=true);$("stop").hidden=false;
   say("作成中です。しばらくお待ちください。");
   try{
-    const res=await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST",signal:ctrl.signal,
-      headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body:JSON.stringify({model:MODEL,max_tokens:8000,messages:[{role:"user",content:instruction(mail)}]})
-    });
+    const [url,headers,body]=service.request(key,model,instruction(mail));
+    const res=await fetch(url,{method:"POST",signal:ctrl.signal,headers:{"content-type":"application/json",...headers},body:JSON.stringify(body)});
     if(!res.ok)throw {status:res.status};
-    const data=await res.json();
-    const text=data.content.filter(c=>c.type==="text").map(c=>c.text).join("");
+    const {text,cut}=service.read(await res.json());
     if(!text)throw {};
     show(text);
-    say(data.stop_reason==="max_tokens"?"出力が途中で切れました。メールを短くして作り直してください。":"");
+    say(cut?"出力が途中で切れました。メールを短くして作り直してください。":"");
   }catch(e){
     say(e.name==="AbortError"?"中止しました。":
-        e.status===401?"APIキーが正しくありません。":
+        e.status===401||e.status===403?"APIキーが正しくないか、利用が許可されていません。":
+        e.status===400?"リクエストが受け付けられませんでした。APIキーとモデル名を確認してください。":
+        e.status===404?"モデル名が見つかりません。":
         e.status===429?"利用上限に達しています。時間をおいてください。":
         "作成できませんでした"+(e.status?`（エラー ${e.status}）`:"")+"。通信状況とAPIの利用設定を確認してください。");
   }
-  $("run").disabled=$("tpl").disabled=$("ask").disabled=false;$("stop").hidden=true;save();
+  ["run","tpl","ask","provider"].forEach(id=>$(id).disabled=false);$("stop").hidden=true;save();
 }
 async function copy(id,btn){
   const t=$(id);if(!t.value)return;
@@ -121,3 +144,9 @@ $("ask").onclick=ask;$("run").onclick=run;$("tpl").onclick=template;$("stop").on
 $("copyP").onclick=e=>copy("out",e.target);$("copyQ").onclick=e=>copy("qs",e.target);
 $("sampleBtn").onclick=()=>{$("mail").value=EXAMPLE;say("架空の依頼メールを入れました。");save()};
 $("clear").onclick=()=>{if(ctrl)ctrl.abort();["mail","out","qs","key"].forEach(id=>$(id).value="");say("");save()};
+// 切り替え時はキーを消し、別の会社へ誤送信しないようにする
+function useProvider(){
+  const p=PROVIDERS[$("provider").value];
+  $("model").value=p.model;$("note").textContent=p.note;$("key").value="";
+}
+$("provider").onchange=useProvider;useProvider();
