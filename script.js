@@ -151,22 +151,26 @@ $("clear").onclick=()=>{if(ctrl)ctrl.abort();["mail","out","qs","key"].forEach(i
 // 切り替え時はキーを消し、別の会社へ誤送信しないようにする
 function useProvider(){
   const p=PROVIDERS[$("provider").value];
-  $("models").replaceChildren();$("model").value=p.model;$("note").textContent=p.note;$("key").value="";
+  $("chips").replaceChildren();$("lnote").hidden=true;$("model").value=p.model;$("note").textContent=p.note;$("key").value="";
 }
 $("provider").onchange=useProvider;useProvider();
 async function listModels(){
-  const key=$("key").value.trim();
-  if(!key){say("APIキーを入力してください。");$("key").focus();return}
+  const key=$("key").value.trim(),ln=$("lnote");
+  const msg=t=>{ln.textContent=t;ln.hidden=!t};
+  $("chips").replaceChildren();
+  if(!key){msg("先にAPIキーを入力してください。");$("key").focus();return}
   const [url,hf,pick]=PROVIDERS[$("provider").value].models;
-  $("list").disabled=true;say("モデルを調べています。");
+  $("list").disabled=true;msg("モデルを調べています。");
   try{
     const res=await fetch(url,{headers:hf(key)});
     if(!res.ok)throw {status:res.status};
     const ids=pick(await res.json()).sort();
-    $("models").replaceChildren(...ids.map(id=>Object.assign(document.createElement("option"),{value:id})));
-    say(ids.length?`使えるモデルは${ids.length}件です。モデル名の欄をクリックすると候補が出ます。\n`+ids.join(" / "):"使えるモデルが見つかりませんでした。");
+    msg(ids.length?`使えるモデルは${ids.length}件です。選ぶとモデル名に入ります。`:"使えるモデルが見つかりませんでした。");
+    $("chips").replaceChildren(...ids.map(id=>{
+      const b=document.createElement("button");b.type="button";b.textContent=id;
+      b.onclick=()=>{$("model").value=id;msg(`モデル名を ${id} にしました。`)};return b}));
   }catch(e){
-    say(e.status===401||e.status===403?"APIキーが正しくないか、利用が許可されていません。":"モデルの一覧を取得できませんでした"+(e.status?`（エラー ${e.status}）`:"")+"。");
+    msg(e.status===401||e.status===403?"APIキーが正しくないか、利用が許可されていません。":"モデルの一覧を取得できませんでした"+(e.status?`（エラー ${e.status}）`:"")+"。");
   }
   $("list").disabled=false;
 }

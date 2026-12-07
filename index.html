@@ -27,10 +27,11 @@
         <p class="mute">料金と、送った内容の扱いは各社の規約によります。キーは保存せず、このブラウザから選んだ会社へ直接送ります。共用の端末では入力しないでください。</p>
         <label>サービス<select id="provider"><option value="claude">Claude（Anthropic）</option><option value="gemini">Gemini（Google）</option><option value="openai">OpenAI</option></select></label>
         <p class="mute" id="note"></p>
-        <label>モデル名<input type="text" id="model" list="models" autocomplete="off" spellcheck="false"></label>
-        <datalist id="models"></datalist>
-        <div class="btns"><button id="list">このキーで使えるモデルを表示</button></div>
         <input type="password" id="key" autocomplete="off" aria-label="APIキー" placeholder="選んだサービスのAPIキー">
+        <label>モデル名<input type="text" id="model" autocomplete="off" spellcheck="false"></label>
+        <div class="btns"><button id="list">このキーで使えるモデルを表示</button></div>
+        <p class="mute" id="lnote" role="status" hidden></p>
+        <div class="btns" id="chips"></div>
         <div class="btns"><button id="run">プロンプトを作成</button><button id="stop" hidden>中止</button></div>
       </details>
     </section>
