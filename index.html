@@ -4,25 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>依頼メール プロンプト変換</title>
-<link rel="stylesheet" href="style.css?v=20261208">
+<link rel="stylesheet" href="style.css?v=20261208-2">
 </head>
 <body>
 <main>
   <header>
     <h1>依頼メール プロンプト変換</h1>
-    <p class="mute">作成依頼メールを貼ると、AIに渡せる指示文と、依頼主に確認すべき点を出力します。</p>
+    <p class="mute">作成依頼メールを貼ると、受注リスクの判定、制作AIに渡すプロンプト、依頼主への確認事項を出力します。確認事項への返信を入れると、プロンプトを更新できます。</p>
   </header>
   <div class="cols">
     <section>
-      <div class="row"><h2>依頼メール</h2><div class="btns"><button id="sampleBtn">例を入れる</button><button id="clear">消去</button></div></div>
+      <div class="row"><h2>依頼メール</h2><div class="btns"><button id="sampleBtn">例を入れる</button><button id="sampleRisk">危険な例</button><button id="clear">消去</button></div></div>
       <textarea id="mail" aria-label="依頼メール" placeholder="件名や署名を含め、そのまま貼り付けてください"></textarea>
       <label>制作物の種類
-        <select id="kind"><option value="">メールから自動判定</option><option>Webサイト・LP</option><option>バナー・チラシなどのデザイン</option><option>文章・記事</option><option>資料・スライド</option><option>プログラム・ツール</option></select>
+        <select id="kind"><option value="lp">LP・料金シミュレーター（標準）</option><option>その他のWebサイト</option><option>バナー・チラシなどのデザイン</option><option>文章・記事</option><option>資料・スライド</option><option>プログラム・ツール</option></select>
       </label>
       <label class="chk"><input type="checkbox" id="mask" checked><span>メールアドレス・電話番号・郵便番号を伏せる<br><span class="mute">氏名・会社名・住所は伏せません。必要なら貼り付け後に削除してください。</span></span></label>
       <div class="btns"><button class="main" id="ask">AIチャット用の依頼文をコピー</button><button id="tpl">定型で作成</button></div>
-      <p class="mute">コピーした依頼文をClaudeなどのAIチャットに貼ると、最適化したプロンプトと確認事項が返ります。</p>
-      <details>
+      <p class="mute">コピーした依頼文をClaudeなどのAIチャットに貼り、返ってきた文章を下の欄に貼って「整理する」を押すと、リスク・プロンプト・確認事項に分かれます。</p>
+      <label>AIチャットの返答
+        <textarea id="paste" aria-label="AIチャットの返答" placeholder="AIチャットの返答をここに貼り付けます"></textarea>
+      </label>
+      <div class="btns"><button id="pasteBtn">整理する</button></div>
+      <details id="apiBox">
         <summary>APIキーでこの画面内で作成する（任意）</summary>
         <p class="mute">料金と、送った内容の扱いは各社の規約によります。キーは保存せず、このブラウザから選んだ会社へ直接送ります。共用の端末では入力しないでください。</p>
         <label>サービス<select id="provider"><option value="claude">Claude（Anthropic）</option><option value="gemini">Gemini（Google）</option><option value="openai">OpenAI</option></select></label>
@@ -35,15 +39,30 @@
         <div class="btns"><button id="run">プロンプトを作成</button><button id="stop" hidden>中止</button></div>
       </details>
     </section>
-    <section>
-      <div class="row"><h2>AIに渡すプロンプト</h2><button id="copyP">コピー</button></div>
+    <div class="stack">
       <div id="status" role="status" hidden></div>
-      <textarea id="out" aria-label="出力されたプロンプト" placeholder="ここに「役割・目的・要件・制約・出力形式」に整理した指示文が表示されます。表示後に直接編集できます。"></textarea>
-      <div class="row"><h2>依頼主への確認事項</h2><button id="copyQ">コピー</button></div>
-      <textarea id="qs" aria-label="依頼主への確認事項" placeholder="メールに書かれていない、制作に必要な情報が表示されます"></textarea>
-    </section>
+      <section id="riskBox" class="risk" hidden>
+        <div class="row"><h2 id="riskTitle">⚠️ 受注危険アラート</h2><button id="copyR">コピー</button></div>
+        <textarea id="riskOut" aria-label="受注リスクの判定と、クライアントへの送付文" placeholder="リスクの判定と、クライアントへの送付文（案）が表示されます"></textarea>
+      </section>
+      <section>
+        <div class="row"><h2>制作AIに渡すプロンプト</h2><button id="copyP">コピー</button></div>
+        <textarea id="out" aria-label="出力されたプロンプト" placeholder="ここにプロンプトが表示されます。表示後に直接編集できます。"></textarea>
+      </section>
+      <section>
+        <div class="row"><h2>依頼主への確認事項</h2><button id="copyQ">コピー</button></div>
+        <textarea id="qs" aria-label="依頼主への確認事項" placeholder="メールに書かれていない、制作に必要な情報が表示されます"></textarea>
+      </section>
+      <section>
+        <h2>依頼主からの返信</h2>
+        <p class="mute">確認事項への返信を貼り付けて、プロンプトを更新します。返信は何度でも追加できます。</p>
+        <textarea id="reply" aria-label="確認事項への依頼主からの返信" placeholder="依頼主から届いた返信を、そのまま貼り付けてください"></textarea>
+        <div class="btns"><button class="main" id="replyAsk">AIチャット用の更新依頼文をコピー</button><button id="replyTpl">定型で反映</button><button id="replyRun">APIで更新</button></div>
+      </section>
+    </div>
   </div>
 </main>
-<script src="script.js?v=20261208"></script>
+<script src="spec.js?v=20261208-2"></script>
+<script src="script.js?v=20261208-2"></script>
 </body>
 </html>
