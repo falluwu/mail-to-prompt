@@ -21,4 +21,5 @@ button:disabled{opacity:.45;cursor:default}
 #status{background:var(--warnbg);color:var(--warn);border-radius:4px;padding:8px 12px}
 label.chk{display:flex;gap:8px;align-items:flex-start}
 [hidden]{display:none!important}
+#status{white-space:pre-wrap;overflow-wrap:anywhere}
 details{display:flex;flex-direction:column}summary{cursor:pointer;font-weight:600}details>*+*{margin-top:8px}
